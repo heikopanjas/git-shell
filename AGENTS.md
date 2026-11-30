@@ -187,6 +187,7 @@ Load the `swift-build-commands` skill when building or running the project.
 ## Commit Protocol
 
 - **NEVER commit automatically** — always wait for explicit user confirmation
+- `develop` is the default branch on GitHub (`origin`, github.com/heikopanjas/git-shell) and the branch commits go to. Don't commit to `main` unless the owner asks
 - Stage changes, write a conventional commits message (max 50-char subject, 72-char body lines), then commit
 - Load the `git-workflow` skill for the full message format, character limits, and examples before committing
 - Never add co-authorship trailers or any attribution naming an AI coding agent to commit messages

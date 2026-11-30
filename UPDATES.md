@@ -4,6 +4,13 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-11-30 14:10 (v0.2.1, develop is the default branch)
+
+- the owner created develop and made it the default branch on GitHub; main and develop both point at 6bb9bfe
+- AGENTS.md commit protocol: commits go to develop, not main, unless the owner asks
+- rationale: agents need to know which branch to commit to without asking each session
+- version bump: none (workflow only)
+
 ### 2026-11-30 13:57 (v0.2.1, readme added)
 
 - added LICENSE with the standard MIT text, copyright 2026 Heiko Panjas
