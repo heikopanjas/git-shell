@@ -1,0 +1,42 @@
+#!/bin/sh
+# Fake ssh for the ProcessSSHTransport tests. Environment variables steer what it does:
+#   FAKE_SSH_CONCURRENCY_DIR  record how many fake processes run at once, then hold for 0.3 s
+#   FAKE_SSH_IGNORE_TERM      ignore SIGTERM, so only SIGKILL ends it
+#   FAKE_SSH_READY_FILE       create this file once the SIGTERM trap is in place
+#   FAKE_SSH_SLEEP            sleep this many seconds instead of producing output
+#   FAKE_SSH_STDERR_BYTES     write this many bytes to stderr, before any stdout
+#   FAKE_SSH_STDOUT_BYTES     write this many bytes to stdout instead of echoing arguments and stdin
+#   FAKE_SSH_STDERR           a line to write to stderr at the end
+#   FAKE_SSH_EXIT             the exit status (default 0)
+if [ -n "$FAKE_SSH_CONCURRENCY_DIR" ]; then
+    marker="$FAKE_SSH_CONCURRENCY_DIR/running.$$"
+    : > "$marker"
+    ls "$FAKE_SSH_CONCURRENCY_DIR" | grep -c '^running\.' > "$FAKE_SSH_CONCURRENCY_DIR/count.$$"
+    sleep 0.3
+    rm -f "$marker"
+fi
+if [ -n "$FAKE_SSH_IGNORE_TERM" ]; then
+    trap '' TERM
+fi
+if [ -n "$FAKE_SSH_READY_FILE" ]; then
+    : > "$FAKE_SSH_READY_FILE"
+fi
+if [ -n "$FAKE_SSH_SLEEP" ]; then
+    exec sleep "$FAKE_SSH_SLEEP"
+fi
+if [ -n "$FAKE_SSH_STDERR_BYTES" ]; then
+    head -c "$FAKE_SSH_STDERR_BYTES" /dev/zero | tr '\0' 'e' >&2
+fi
+if [ -n "$FAKE_SSH_STDOUT_BYTES" ]; then
+    head -c "$FAKE_SSH_STDOUT_BYTES" /dev/zero | tr '\0' 'o'
+else
+    for argument in "$@"; do
+        printf 'arg:%s\n' "$argument"
+    done
+    printf 'stdin:'
+    cat
+fi
+if [ -n "$FAKE_SSH_STDERR" ]; then
+    printf '%s\n' "$FAKE_SSH_STDERR" >&2
+fi
+exit "${FAKE_SSH_EXIT:-0}"

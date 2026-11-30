@@ -1,0 +1,4 @@
+empty			0				
+slopctl	main	1764500000	2048				A tool	with a tab
+swift	main	1764400000	512000	https://github.com/apple/swift.git	1764490000	ok	The Swift language
+broken	master	1764300000	100	https://github.com/o/broken.git	1764000000	error	

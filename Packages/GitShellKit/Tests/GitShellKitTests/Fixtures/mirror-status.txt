@@ -1,0 +1,1 @@
+https://github.com/o/broken.git	1764000000	error	fatal: repository not found	with a tab
