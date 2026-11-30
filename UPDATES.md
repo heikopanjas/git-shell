@@ -1,0 +1,41 @@
+# Recent Updates & Decisions
+
+This file is the append-only log of project decisions and notable changes, maintained by coding agents following the `recent-updates` skill. Everything below the marker line is user-owned history: slopctl never overwrites it during init or merge.
+
+<!-- {changelog} -->
+
+### 2026-11-30 13:45 (v0.2.1, build.sh with signing, notarization and install)
+
+- added build.sh with build, test, release, notarize, install [--notarize], uninstall and clean, following the command style of the other panjas.com app scripts
+- bundle identifier set to com.panjas.git-shell (confirmed by the owner, as spec section 10 required before the first signed build); tests use com.panjas.git-shell.tests
+- release config in project.yml signs with Developer ID Application, team 8J2G689FCZ, secure timestamp; debug stays ad-hoc
+- notarization uses the existing Panjas-Notarize keychain profile and checks the submission status, printing Apple's log when it is not Accepted
+- rationale: one command produces a signed, notarized, stapled app for other Macs (milestone M4) or installs it locally
+- version bump: 0.2.0 to 0.2.1 (PATCH - build tooling and signing configuration, no behaviour change)
+
+### 2026-11-30 13:00 (v0.2.0, appkit app and gitshellkit built)
+
+- built GitShellKit (transport, commands, parser, models, errors, validation, client) and the AppKit app (window, three panes, mirror header, sheets, settings, menus, toolbar, app icon)
+- deployment target lowered from macOS 26.0 to 15.0 in the spec and AGENTS.md
+- rationale: the development Mac runs macOS 15.8 and the app needs no macOS 26 API; with 26.0 neither the app nor its tests could run here
+- ssh control sockets moved from ~/Library/Caches/com.panjas.GitShell/ to /tmp/gitshell-<uid>/, and the path limit corrected from 100 to 86 bytes
+- rationale: ssh binds to the control path plus a 17-byte temporary suffix first, so the spec's 100-byte check let a 91-byte path through and every connection failed with "too long for Unix domain socket"; no home-folder path fits 86 bytes reliably
+- the /tmp directory is used only if it is a real directory owned by the user with mode 0700; otherwise connection sharing is off
+- host and user settings may not start with "-", so ssh can't read them as options
+- store tests live in a GitShellTests target that compiles GitShell/Store directly instead of hosting the app, so the store stays AppKit-free
+- sources formatted with swift format using the project's .swift-format
+- version bump: 0.1.0 to 0.2.0 (MINOR - first working app and library)
+
+### 2026-11-30 (v0.1.0, agents.md filled from specification)
+
+- filled the AGENTS.md placeholders (mission, technology stack, development guidelines, security, testing, documentation) from Docs/SPECIFICATION.md
+- license set to MIT; code review is the owner reviewing every diff before commit, no pull requests
+- added a rule to ask before running changing commands against the real server
+- rationale: agents need the spec's constraints (AppKit only, no dependencies, layer rules, protocol v1) in the instructions file they read first
+- version bump: none (documentation only, no code yet)
+
+### 2025-10-05 (v0.1.0, initial setup)
+
+- initial AGENTS.md setup
+- established core coding standards and conventions
+- defined repository structure and governance principles
