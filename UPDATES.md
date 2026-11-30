@@ -4,6 +4,14 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-11-30 13:57 (v0.2.1, readme added)
+
+- added LICENSE with the standard MIT text, copyright 2026 Heiko Panjas
+- added README.md: what the app does, requirements, build.sh commands and outputs, notarization setup, shortcuts, settings, troubleshooting, architecture, layout, tests and milestone status
+- AGENTS.md now says to keep the README in step with build, settings, test and status changes
+- rationale: the repository is going to GitHub and had no entry point for readers who aren't coding agents
+- version bump: none (documentation only)
+
 ### 2026-11-30 13:45 (v0.2.1, build.sh with signing, notarization and install)
 
 - added build.sh with build, test, release, notarize, install [--notarize], uninstall and clean, following the command style of the other panjas.com app scripts

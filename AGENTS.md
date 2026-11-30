@@ -172,7 +172,7 @@ All of `GitShellKit` is tested with Swift Testing and no network access. The app
 
 - Code comments: `///` documentation comments only, no block comments (enforced by `.swift-format`). Explain why, and cite the FR-n a piece of code implements.
 - API documentation: the protocol contract lives in `server/PROTOCOL.md` and spec section 2; keep the two identical.
-- README updates: there is no README yet.
+- README updates: `README.md` covers requirements, `build.sh`, using the app, settings, troubleshooting, architecture, layout, testing and milestone status. Update it when any of those change, including the test counts and the Status section.
 - Changelog: maintained in `UPDATES.md` (see the `recent-updates` skill)
 
 <!-- {languages} -->
