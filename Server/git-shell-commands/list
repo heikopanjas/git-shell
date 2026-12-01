@@ -1,0 +1,29 @@
+#!/bin/sh
+# list — one line per repository:
+# name<TAB>head<TAB>last-change<TAB>size-kib<TAB>upstream<TAB>synced<TAB>sync-state<TAB>description
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 0 ] || usage "list"
+
+for p in "$REPO_ROOT"/*.git; do
+    [ -f "$p/HEAD" ] || continue
+    name=${p##*/}
+    name=${name%.git}
+    head=$(g "$p" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+    last=$(g "$p" for-each-ref --sort=-creatordate --count=1 \
+        --format='%(creatordate:unix)' refs/heads refs/tags)
+    size=$(du -sk "$p" | cut -f1)
+    upstream=
+    synced=
+    state=
+    if is_mirror "$p"; then
+        upstream=$(g "$p" config --get remote.origin.url || true)
+        status=$(read_status "$p")
+        synced=$(printf '%s' "$status" | cut -f1)
+        state=$(printf '%s' "$status" | cut -f2)
+    fi
+    desc=$(read_description "$p")
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+        "$name" "$head" "$last" "$size" "$upstream" "$synced" "$state" "$desc"
+done

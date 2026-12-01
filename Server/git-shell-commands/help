@@ -1,0 +1,17 @@
+#!/bin/sh
+# help — command overview (also shown by git-shell on interactive login)
+cat <<'EOF'
+list                              repositories and mirrors
+create <name>                     new empty repository (branch main)
+delete <name>                     move repository to trash
+rename <old> <new>                rename repository
+describe <name>                   set description from stdin
+set-head <name> <branch>          set default branch (not for mirrors)
+refs <name>                       branches and tags
+log <name> [<rev>] [<count>]      commit history (default HEAD, 50)
+mirror <name> <github-url>        read-only mirror of a public GitHub repo
+sync <name>                       fetch mirror from upstream now
+mirror-status <name>              upstream, last sync, result
+detach <name>                     turn mirror into a normal repository
+protocol                          protocol version
+EOF

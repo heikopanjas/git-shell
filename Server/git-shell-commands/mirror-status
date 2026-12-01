@@ -1,0 +1,13 @@
+#!/bin/sh
+# mirror-status <name> — one line:
+# upstream<TAB>synced<TAB>sync-state<TAB>message
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "mirror-status <name>"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+require_mirror "$p"
+
+printf '%s\t%s\n' "$(g "$p" config --get remote.origin.url)" "$(read_status "$p")"

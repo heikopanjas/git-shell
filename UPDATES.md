@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-01 08:20 (v0.3.0, server scripts added)
+
+- added the deployed server bundle as Server/ (capitalised like Docs/): gsc-lib.sh, git-shell-commands/ (13 protocol commands plus help), bin/sync-mirrors and PROTOCOL.md; docs now say Server/ instead of server/
+- the repository copy uses placeholders: REPO_ROOT=/home/git/repos in gsc-lib.sh, git@<host> in PROTOCOL.md; the real directory is set when deploying and never committed
+- PROTOCOL.md keeps its own wording; AGENTS.md now asks for agreement in content with spec section 2 instead of identical text; spec section 2 mentions help as a human-only command
+- readme lists Server/ in the layout and explains deployment
+- rationale: the spec's rule that a protocol change touches the server scripts, GitShellKit and PROTOCOL.md together needs the scripts in the repository; the repository is public, so it names no real server or user
+- version bump: none (server scripts and documentation, no app change)
+
 ### 2026-12-01 07:55 (v0.3.0, mirror description from github)
 
 - the mirror sheet fills in the description from the github rest api (GET api.github.com/repos/<owner>/<repo>) half a second after the url last changed, unless the user typed one; clearing the field hands it back to github (fr-18)

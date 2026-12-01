@@ -1,0 +1,14 @@
+#!/bin/sh
+# rename <old> <new>
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 2 ] || usage "rename <old> <new>"
+check_name "$1"
+check_name "$2"
+src=$(repo_path "$1")
+dst=$(repo_path "$2")
+require_repo "$src"
+[ ! -e "$dst" ] || die 5 exists "repository already exists: $2"
+
+mv "$src" "$dst"

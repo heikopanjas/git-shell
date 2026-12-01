@@ -1,0 +1,14 @@
+#!/bin/sh
+# detach <name> — turn a mirror into a normal repository.
+# Removes only the remote's config section; no refs are touched.
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "detach <name>"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+require_mirror "$p"
+
+g "$p" config --remove-section remote.origin
+rm -f "$p/hooks/pre-receive" "$p/$STATUS_FILE" "$p/gsc-mirror.lock"

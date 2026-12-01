@@ -1,0 +1,14 @@
+#!/bin/sh
+# describe <name> — sets the description from the first line of stdin
+# (stdin avoids quoting free text through ssh + git-shell argument splitting)
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "describe <name>  (description on stdin)"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+
+d=$(head -n 1 | tr -d '\r' | tr '\t' ' ')
+printf '%s\n' "$d" > "$p/description.tmp"
+mv "$p/description.tmp" "$p/description"

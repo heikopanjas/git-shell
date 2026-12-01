@@ -1,0 +1,12 @@
+#!/bin/sh
+# create <name> — new empty bare repository with branch "main"
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "create <name>"
+check_name "$1"
+p=$(repo_path "$1")
+[ ! -e "$p" ] || die 5 exists "repository already exists: $1"
+
+git init --quiet --bare --initial-branch=main "$p"
+: > "$p/description"

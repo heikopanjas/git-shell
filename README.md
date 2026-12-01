@@ -156,12 +156,17 @@ GitShellTests/               store tests against a fake client
 Packages/GitShellKit/        Swift package: Transport, Protocol, Models, Client, Support
   Tests/GitShellKitTests/    parser, errors, commands, validation, transport tests
     Fixtures/                protocol output samples and the fake-ssh script
+Server/                      the server scripts, copied to the server by hand
+  gsc-lib.sh                 shared helpers, installed as /home/git/.gsc-lib.sh
+  git-shell-commands/        one script per protocol command, plus help
+  bin/sync-mirrors           cron job that syncs every mirror
+  PROTOCOL.md                the protocol contract, same as spec section 2
 Docs/SPECIFICATION.md        the design
 AGENTS.md                    instructions for coding agents
 UPDATES.md                   log of decisions and notable changes
 ```
 
-The spec also plans a `server/` directory with an unchanged copy of the deployed server scripts and `PROTOCOL.md`. It isn't in the repository yet.
+`Server/` isn't part of the build. To deploy it, set `REPO_ROOT` in `gsc-lib.sh` to the server's repository directory, copy the files to the paths in the server layout table of spec section 2, and run `/home/git/bin/sync-mirrors` from the `git` user's crontab every 30 minutes.
 
 ## Testing
 

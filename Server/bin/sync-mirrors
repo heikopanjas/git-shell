@@ -1,0 +1,12 @@
+#!/bin/sh
+# sync-mirrors — cron job: fetch every mirror, record status in each repo.
+# Install as /home/git/bin/sync-mirrors, run from the git user's crontab.
+# Silent; results are read back with `list` and `mirror-status`.
+set -u
+. /home/git/.gsc-lib.sh
+
+for p in "$REPO_ROOT"/*.git; do
+    [ -f "$p/HEAD" ] || continue
+    is_mirror "$p" || continue
+    sync_repo "$p" || true
+done

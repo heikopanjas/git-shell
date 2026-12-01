@@ -1,0 +1,14 @@
+#!/bin/sh
+# refs <name> — one line per branch and tag:
+# refname<TAB>commit<TAB>date<TAB>subject
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "refs <name>"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+
+g "$p" for-each-ref --sort=refname \
+    --format='%(refname)%09%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)%09%(creatordate:unix)%09%(contents:subject)' \
+    refs/heads refs/tags

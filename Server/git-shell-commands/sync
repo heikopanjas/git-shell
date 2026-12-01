@@ -1,0 +1,12 @@
+#!/bin/sh
+# sync <name> — fetch the mirror from upstream now
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 1 ] || usage "sync <name>"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+require_mirror "$p"
+
+sync_repo "$p" || die 7 sync-failed "$(read_status "$p" | cut -f3)"

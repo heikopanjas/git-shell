@@ -1,0 +1,7 @@
+#!/bin/sh
+# protocol — prints the protocol version the client must match
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 0 ] || usage "protocol"
+printf '%s\n' "$PROTOCOL_VERSION"

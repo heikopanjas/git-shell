@@ -1,0 +1,20 @@
+#!/bin/sh
+# set-head <name> <branch> — default branch (what clones check out)
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 2 ] || usage "set-head <name> <branch>"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+require_not_mirror "$p"
+
+case $2 in
+    '' | -*) die 3 invalid-ref "invalid branch name: $2" ;;
+esac
+git check-ref-format --branch "$2" >/dev/null 2>&1 \
+    || die 3 invalid-ref "invalid branch name: $2"
+g "$p" show-ref --verify --quiet "refs/heads/$2" \
+    || die 4 not-found "no such branch: $2"
+
+g "$p" symbolic-ref HEAD "refs/heads/$2"

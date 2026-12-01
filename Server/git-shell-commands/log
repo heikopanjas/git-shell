@@ -1,0 +1,25 @@
+#!/bin/sh
+# log <name> [<rev>] [<count>] — newest first, default HEAD and 50, max 1000:
+# commit<TAB>parents<TAB>date<TAB>author<TAB>subject
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -ge 1 ] && [ $# -le 3 ] || usage "log <name> [<rev>] [<count>]"
+check_name "$1"
+p=$(repo_path "$1")
+require_repo "$p"
+
+rev=${2:-HEAD}
+n=${3:-50}
+case $rev in
+    '' | -*) die 3 invalid-rev "invalid revision: $rev" ;;
+esac
+case $n in
+    '' | *[!0-9]*) die 3 invalid-count "invalid count: $n" ;;
+esac
+[ "$n" -ge 1 ] && [ "$n" -le 1000 ] || die 3 invalid-count "count must be 1..1000"
+
+g "$p" rev-parse --verify --quiet "$rev^{commit}" >/dev/null \
+    || die 4 not-found "unknown revision: $rev"
+
+g "$p" log --no-color -n "$n" --format='%H%x09%P%x09%at%x09%an%x09%s' "$rev" --

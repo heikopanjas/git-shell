@@ -27,7 +27,7 @@ What is deliberately left out of v1 is listed in section 13.
 
 ## 2. System context and server protocol
 
-The server side already exists and is tested. GitShell consumes protocol version 1, exactly as specified here. The server scripts live in this project's `server/` directory (section 10), and that directory's `PROTOCOL.md` is the authoritative copy of this section.
+The server side already exists and is tested. GitShell consumes protocol version 1, exactly as specified here. The server scripts live in this project's `Server/` directory (section 10), and that directory's `PROTOCOL.md` is the authoritative copy of this section: the same commands, records and error codes in its own words.
 
 **Server layout**
 
@@ -84,6 +84,8 @@ The server side already exists and is tested. GitShell consumes protocol version
 | `detach` | name | none | none | invalid-name, not-found, not-mirror |
 
 Any command can also fail with `usage` (2), exit 1 or exit 255.
+
+The server also has `help`, a human-readable command overview for interactive logins. It is not part of the protocol, and GitShell never runs it.
 
 **Records**
 
@@ -596,7 +598,7 @@ GitShell/
 │   └── Tests/GitShellKitTests/
 │       └── Fixtures/                # protocol output samples, fake-ssh script
 ├── GitShellTests/                   # store tests; the target also compiles GitShell/Store
-└── server/                          # unchanged copy of the deployed bundle
+└── Server/                          # copy of the deployed bundle; REPO_ROOT is a placeholder
     ├── gsc-lib.sh
     ├── git-shell-commands/
     ├── bin/sync-mirrors
@@ -626,7 +628,7 @@ xcodebuild -project GitShell.xcodeproj -scheme GitShell test
 swift test --package-path Packages/GitShellKit
 ```
 
-The app target depends on `GitShellKit` as a local package declared in `project.yml`. The `server/` directory is not part of the build; it is copied to the server by hand, and the protocol contract stays in its `PROTOCOL.md`.
+The app target depends on `GitShellKit` as a local package declared in `project.yml`. The `Server/` directory is not part of the build; it is copied to the server by hand, and the protocol contract stays in its `PROTOCOL.md`.
 
 ## 11. Testing
 
@@ -644,7 +646,7 @@ All of `GitShellKit` is covered by Swift Testing with no network access. The app
 
 The app target has no UI tests. The store holds all the logic and is tested directly; the views only render it.
 
-**Server scripts:** not tested by this project's test suite. The bundle in `server/` was tested against throwaway repositories through a real `git-shell` before deployment and works on the production server. Changes to it need the same kind of test.
+**Server scripts:** not tested by this project's test suite. The bundle in `Server/` was tested against throwaway repositories through a real `git-shell` before deployment and works on the production server. Changes to it need the same kind of test.
 
 ## 12. Milestones and acceptance criteria
 
@@ -687,7 +689,7 @@ Settings window, menu validation, keyboard navigation (Tab between panes, arrow 
 
 ## 13. Out of scope and future work
 
-None of these is part of v1. Items that need new server commands also need protocol version 2, changed together in `server/` and `GitShellKit`.
+None of these is part of v1. Items that need new server commands also need protocol version 2, changed together in `Server/` and `GitShellKit`.
 
 | Item | Needs on the server |
 | --- | --- |

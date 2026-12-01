@@ -1,0 +1,26 @@
+#!/bin/sh
+# mirror <name> <url> — read-only mirror of a public GitHub repository.
+# Clones into a temporary directory first, so an aborted clone leaves nothing behind.
+set -eu
+. /home/git/.gsc-lib.sh
+
+[ $# -eq 2 ] || usage "mirror <name> <https://github.com/owner/repo>"
+check_name "$1"
+check_upstream "$2"
+p=$(repo_path "$1")
+[ ! -e "$p" ] || die 5 exists "repository already exists: $1"
+
+tmp="$REPO_ROOT/.tmp-$1.$$"
+trap 'rm -rf "$tmp"' EXIT INT HUP TERM
+
+if ! out=$(git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
+    clone --quiet --mirror "$UPSTREAM" "$tmp" 2>&1); then
+    die 7 sync-failed "$(flatten "$out")"
+fi
+
+: > "$tmp/description"
+install_push_block "$tmp" "$UPSTREAM"
+write_status "$tmp" "$(date +%s)" ok ''
+
+mv "$tmp" "$p"
+trap - EXIT INT HUP TERM
