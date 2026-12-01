@@ -4,6 +4,12 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-01 08:55 (v0.4.0, swift-format line length 187)
+
+- .swift-format line length raised from 147 to 187 columns, taken from the refreshed slopctl template; agents.md formatting rule updated to match
+- rationale: the owner accepted the template value so the formatter config and agents.md agree
+- no version bump: tooling configuration only, no code change
+
 ### 2026-12-01 09:00 (v0.4.0, adjustable list fonts)
 
 - the repositories table and the history table each have their own font (fr-26): format > show fonts (cmd-t) opens the font panel for the focused table; view > bigger, smaller, actual size (cmd-plus, cmd-minus, cmd-0) change the size by 1 pt between 9 and 36 pt
