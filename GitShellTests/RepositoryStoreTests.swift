@@ -244,6 +244,22 @@ struct RepositoryStoreTests {
         #expect(self.store.canSetSelectedRefAsDefault == false)
     }
 
+    // MARK: - GitHub description
+
+    @Test func gitHubDescriptionIsEmptyWhenGitHubFails() async {
+        let fake = self.fake
+        let store = RepositoryStore(
+            defaults: self.defaults,
+            gitHub: GitHubClient { _ in
+                throw URLError(.notConnectedToInternet)
+            },
+            makeClient: { _ in
+                return fake
+            }
+        )
+        #expect(await store.gitHubDescription(forURL: "https://github.com/o/r") == "")
+    }
+
     // MARK: - Activation refresh
 
     @Test func becomingActiveRefreshesOnlyWhenListIsStale() async throws {

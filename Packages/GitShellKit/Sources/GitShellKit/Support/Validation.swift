@@ -52,6 +52,14 @@ public enum Validation {
         return parts.repository
     }
 
+    /// `<owner>/<repo>` of a valid GitHub URL, without `.git`: the path GitHub's REST API uses (FR-18).
+    public static func gitHubRepositoryPath(_ input: String) -> String? {
+        guard let parts = Self.gitHubParts(input) else {
+            return nil
+        }
+        return parts.owner + "/" + parts.repository
+    }
+
     // MARK: - Revisions and branches
 
     /// Whether `value` can be passed to the server as a revision or branch argument.
@@ -69,7 +77,7 @@ public enum Validation {
 
     // MARK: - Helpers
 
-    private static func gitHubParts(_ input: String) -> (url: String, repository: String)? {
+    private static func gitHubParts(_ input: String) -> (url: String, owner: String, repository: String)? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("github.com/") == true {
             text = "https://" + text
@@ -89,13 +97,14 @@ public enum Validation {
         if repository.hasSuffix(".git") == true {
             repository.removeLast(4)
         }
-        guard Self.isValidSegment(String(segments[0])) == true else {
+        let owner = String(segments[0])
+        guard Self.isValidSegment(owner) == true else {
             return nil
         }
         guard Self.isValidSegment(repository) == true else {
             return nil
         }
-        return (text, repository)
+        return (text, owner, repository)
     }
 
     /// `[A-Za-z0-9_][A-Za-z0-9._-]*`

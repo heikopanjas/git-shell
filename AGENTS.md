@@ -30,7 +30,7 @@ The full design is in `Docs/SPECIFICATION.md`. Read the relevant section before 
 - **Version Control:** Git
 - **Package Manager:** Swift Package Manager, for the local `GitShellKit` package only; no third-party dependencies. The Xcode project is generated with XcodeGen from `project.yml`.
 - **License:** MIT
-- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.2.2)
+- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.3.0)
 - **Bundle identifier:** `com.panjas.git-shell` (confirmed; UserDefaults live in this domain)
 
 ## Session Protocol
@@ -102,6 +102,7 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 - **UI.** AppKit only. No SwiftUI views, no Mac Catalyst, no storyboards, no XIBs. Menus are built in code (`MainMenu`).
 - **Dependencies.** None beyond the SDK. No libgit2, no third-party Swift packages.
 - **Layers.** AppKit UI → `RepositoryStore` → `GitShellClient` → `GitShellCommand` / `RecordParser` / `SSHTransport`. Each layer uses only the one below it.
+- **GitHub API.** `GitHubClient` (GitShellKit) is the only network access outside ssh: an unauthenticated GET of `api.github.com/repos/<owner>/<repo>` that prefills the Mirror sheet description (FR-18). The store calls it; a failure just leaves the description empty. The sheet waits 500 ms after typing stops, to spare the 60-requests-per-hour limit. Tests inject its URL loader, so they never touch the network.
   - `GitShellKit` (transport, commands, parser, models, errors, validation, client) never imports AppKit.
   - View controllers never call `GitShellClient`. They call `RepositoryStore` methods and render its state.
   - `RepositoryStore` is the only caller of `GitShellClient` and the only place that decides what happens after a command (refresh, selection, alerts).
@@ -161,8 +162,8 @@ On this Mac, Xcode writes build products to `.build/Products/<configuration>/` (
 
 All of `GitShellKit` is tested with Swift Testing and no network access. The app's `RepositoryStore` is tested against a fake client. A manual checklist against the real server closes each milestone. Spec section 11 lists what each area must cover.
 
-- Unit tests: `Packages/GitShellKit/Tests/GitShellKitTests/` (48 tests), protocol output samples and the fake-ssh script in `Fixtures/`. Use `@Test(arguments:)` for table-driven cases (parser, validation). Commands are tested with a recording fake `SSHTransport`.
-- Integration tests: `ProcessSSHTransport` runs against the fake-ssh shell script set as its executable path (argument and stdin passing, 5 MB on both pipes, exit status, timeout, cancellation, 4-process limit). Store tests (22) are `@MainActor` tests in `GitShellTests/` with `FakeGitShellClient`, an actor behind `GitShellClientProtocol` whose calls a test can hold and release to order races; `RepositoryStore.settle()` waits for the store's tasks. Process tests must not depend on timing under load: the fake-ssh script reports readiness through `FAKE_SSH_READY_FILE`. Checks against the real server are temporary and never committed.
+- Unit tests: `Packages/GitShellKit/Tests/GitShellKitTests/` (52 tests), protocol output samples and the fake-ssh script in `Fixtures/`. Use `@Test(arguments:)` for table-driven cases (parser, validation). Commands are tested with a recording fake `SSHTransport`.
+- Integration tests: `ProcessSSHTransport` runs against the fake-ssh shell script set as its executable path (argument and stdin passing, 5 MB on both pipes, exit status, timeout, cancellation, 4-process limit). Store tests (23) are `@MainActor` tests in `GitShellTests/` with `FakeGitShellClient`, an actor behind `GitShellClientProtocol` whose calls a test can hold and release to order races; `RepositoryStore.settle()` waits for the store's tasks. Process tests must not depend on timing under load: the fake-ssh script reports readiness through `FAKE_SSH_READY_FILE`. Checks against the real server are temporary and never committed.
 - Test coverage requirements: every row of the spec section 11 table. `swift test --package-path Packages/GitShellKit` passes with no warnings under strict concurrency. The app target has no UI tests.
 - Testing framework: Swift Testing (load the `swift-testing-pro` skill when writing tests)
 

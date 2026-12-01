@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-01 07:55 (v0.3.0, mirror description from github)
+
+- the mirror sheet fills in the description from the github rest api (GET api.github.com/repos/<owner>/<repo>) half a second after the url last changed, unless the user typed one; clearing the field hands it back to github (fr-18)
+- new GitHubClient in GitShellKit with an injectable url loader; Validation gained gitHubRepositoryPath; RepositoryStore.gitHubDescription returns an empty string on any failure, with no alert
+- this is the app's first network access outside ssh: unauthenticated, read-only, no credentials; spec section 1, fr-18, the component table and the test table say so
+- rationale: the server scripts are not in this repository, so fetching on the server would need protocol version 2; the app-side request keeps protocol 1 and lets the user see and edit the description before mirroring
+- 4 new gitshellkit tests (52) and 1 new store test (23)
+- version bump: 0.2.2 to 0.3.0 (MINOR - new feature)
+
 ### 2026-12-01 (v0.2.2, server name removed from the repository)
 
 - removed the server's real host name from the code, tests, spec, README and AGENTS.md; prose now says a git server reached over ssh and uses git@<host>

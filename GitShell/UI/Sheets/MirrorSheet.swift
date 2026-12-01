@@ -1,7 +1,8 @@
 import AppKit
 import GitShellKit
 
-/// Mirror from GitHub (FR-18). The name follows the URL until the user edits it.
+/// Mirror from GitHub (FR-18). The name follows the URL until the user edits it; the description is filled in
+/// from GitHub once the URL stops changing, unless the user has typed one.
 /// While `mirror` runs the fields are disabled and Cancel ends the ssh process.
 @MainActor
 final class MirrorSheet: NSViewController, NSTextFieldDelegate {
@@ -15,7 +16,13 @@ final class MirrorSheet: NSViewController, NSTextFieldDelegate {
     private let progressRow = NSStackView()
     private let mirrorButton = NSButton(title: "Mirror", target: nil, action: nil)
     private var nameEditedByUser = false
+    private var descriptionEditedByUser = false
+    private var describedURL: String?
+    private var descriptionTask: Task<Void, Never>?
     private var mirrorTask: Task<Bool, Never>?
+
+    /// Waits for typing to pause, so GitHub's unauthenticated rate limit isn't spent on every keystroke.
+    private static let descriptionDelay = Duration.milliseconds(500)
 
     init(store: RepositoryStore) {
         self.store = store
@@ -31,6 +38,7 @@ final class MirrorSheet: NSViewController, NSTextFieldDelegate {
         self.urlField.placeholderString = "https://github.com/owner/repo"
         self.urlField.delegate = self
         self.nameField.delegate = self
+        self.descriptionField.delegate = self
         self.descriptionField.placeholderString = "Optional"
         for label in [self.urlProblemLabel, self.nameProblemLabel] {
             label.textColor = .systemRed
@@ -71,11 +79,17 @@ final class MirrorSheet: NSViewController, NSTextFieldDelegate {
     // MARK: - Validation
 
     func controlTextDidChange(_ notification: Notification) -> Void {
-        if (notification.object as? NSTextField) === self.nameField {
+        let editedField = notification.object as? NSTextField
+        if editedField === self.nameField {
             self.nameEditedByUser = true
+        }
+        if editedField === self.descriptionField {
+            // Clearing the field hands it back to GitHub.
+            self.descriptionEditedByUser = (self.descriptionField.stringValue.isEmpty == false)
         }
         let url = self.urlField.stringValue
         let suggestion = Validation.suggestedName(forGitHubURL: url)
+        self.loadDescription(for: Validation.normalizedGitHubURL(url))
         if let suggestion, self.nameEditedByUser == false {
             self.nameField.stringValue = suggestion
         }
@@ -94,6 +108,36 @@ final class MirrorSheet: NSViewController, NSTextFieldDelegate {
         self.mirrorButton.isEnabled = (suggestion != nil && nameProblem == nil)
     }
 
+    /// Replaces a description that came from GitHub when the URL names a different repository.
+    private func loadDescription(for url: String?) -> Void {
+        if url == self.describedURL {
+            return
+        }
+        self.describedURL = url
+        self.descriptionTask?.cancel()
+        if self.descriptionEditedByUser == true {
+            return
+        }
+        self.descriptionField.stringValue = ""
+        if let url {
+            self.descriptionTask = Task { [weak self, store = self.store] in
+                do {
+                    try await Task.sleep(for: Self.descriptionDelay)
+                }
+                catch {
+                    return
+                }
+                let description = await store.gitHubDescription(forURL: url)
+                if Task.isCancelled == true {
+                    return
+                }
+                if self?.descriptionEditedByUser == false {
+                    self?.descriptionField.stringValue = description
+                }
+            }
+        }
+    }
+
     // MARK: - Actions
 
     @objc private func mirror(_ sender: Any?) -> Void {
@@ -106,6 +150,7 @@ final class MirrorSheet: NSViewController, NSTextFieldDelegate {
             NSSound.beep()
             return
         }
+        self.descriptionTask?.cancel()
         self.mirrorTask = task
         self.setRunning(true)
         Task { [weak self] in

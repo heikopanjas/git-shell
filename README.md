@@ -10,7 +10,7 @@ It is a personal tool for one user, the server owner, distributed outside the Ap
 
 - Lists every repository and mirror with its description, default branch, last change and size. Mirrors get a mirror icon, and a warning badge when their last sync failed.
 - Creates, renames, describes and deletes repositories. Delete moves the repository to the server trash in `/home/git/.trash`, where it can be restored by hand.
-- Mirrors public GitHub repositories, syncs them on demand and detaches them into normal repositories. The server syncs mirrors every 30 minutes on its own. Detach can't be undone.
+- Mirrors public GitHub repositories, syncs them on demand and detaches them into normal repositories. The Mirror sheet fills in the description from GitHub; this one unauthenticated request to `api.github.com` is the only network access outside ssh. The server syncs mirrors every 30 minutes on its own. Detach can't be undone.
 - Sets the default branch of a normal repository. Mirrors follow GitHub's default branch.
 - Shows branches and tags with the default branch selected, and the commit history of the selected ref. History loads 50 commits at a time as you scroll, up to 1000.
 - Copies clone URLs (`git@<host>:<repository path>/<name>.git`) and commit hashes.
@@ -171,8 +171,8 @@ The spec also plans a `server/` directory with an unchanged copy of the deployed
 
 This runs three things:
 
-1. `swift test --package-path Packages/GitShellKit`: 48 tests for the parser, error mapping, commands, validation and the process transport. The transport tests run a fake-ssh shell script instead of `/usr/bin/ssh`, so no test touches the network. They cover 5 MB on stdout and stderr at once, timeouts, cancellation and the four-process limit.
-2. `xcodebuild test`: 22 tests for `RepositoryStore` against a fake client whose calls a test can hold and release, to check races such as stale results and changes running one at a time.
+1. `swift test --package-path Packages/GitShellKit`: 52 tests for the parser, error mapping, commands, validation, the GitHub description request and the process transport. The transport tests run a fake-ssh shell script instead of `/usr/bin/ssh`, and the GitHub tests use a stub loader, so no test touches the network. They cover 5 MB on stdout and stderr at once, timeouts, cancellation and the four-process limit.
+2. `xcodebuild test`: 23 tests for `RepositoryStore` against a fake client whose calls a test can hold and release, to check races such as stale results and changes running one at a time.
 3. `swift format lint --strict` with the project's `.swift-format`.
 
 There are no UI tests. The store holds the logic, and the views only render it.
@@ -181,7 +181,7 @@ The server scripts aren't covered by this test suite. Test changes to them again
 
 ## Status
 
-Version 0.2.2. The spec has four milestones:
+Version 0.3.0. The spec has four milestones:
 
 - **M1, GitShellKit.** Done. All tests pass, and the client reads the real server.
 - **M2, read-only app.** Done. Checked against the real server with read-only commands: list, refs, history, mirror status.

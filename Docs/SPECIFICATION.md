@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-GitShell is a native macOS app, built with AppKit, for managing the bare Git repositories and GitHub mirrors on a Git server reached over SSH. Its only connection to the server is `ssh git@<host> <command>`, using the commands defined in section 2. It replaces typing those ssh commands by hand with a window of three panes.
+GitShell is a native macOS app, built with AppKit, for managing the bare Git repositories and GitHub mirrors on a Git server reached over SSH. Its only connection to the server is `ssh git@<host> <command>`, using the commands defined in section 2. It replaces typing those ssh commands by hand with a window of three panes. Its only other network access is one read of GitHub's public REST API to prefill a new mirror's description (FR-18).
 
 **Goals**
 
@@ -21,6 +21,7 @@ GitShell is a native macOS app, built with AppKit, for managing the bare Git rep
 - No libgit2 and no third-party Swift packages.
 - The app runs only the commands in section 2 on the server, never anything else.
 - The app stores no credentials. SSH authentication is left to `/usr/bin/ssh`, `~/.ssh/config` and the macOS ssh-agent.
+- Outside ssh, the app only sends unauthenticated GET requests to `https://api.github.com/repos/<owner>/<repo>` (FR-18), never with credentials.
 
 What is deliberately left out of v1 is listed in section 13.
 
@@ -148,7 +149,7 @@ Each requirement has a fixed ID (FR-n) so tests, commits and comments can refer 
 
 **Mirror actions**
 
-- **FR-18** Mirror from GitHub (⇧⌘N) opens a sheet with URL, name and description. The name is filled in from the URL's repo segment as soon as the URL is valid; the user can change it. On confirm: `mirror` (no timeout, cancellable), then `describe` if the description is not empty, then refresh and select the new mirror.
+- **FR-18** Mirror from GitHub (⇧⌘N) opens a sheet with URL, name and description. The name is filled in from the URL's repo segment as soon as the URL is valid; the user can change it. Half a second after the URL last changed to a valid one, the description is filled in from GitHub's REST API (`GET https://api.github.com/repos/<owner>/<repo>`, field `description`, trimmed), unless the user has typed a description; clearing the field hands it back to GitHub. A repository without a description, a failed request or GitHub's rate limit leaves the field empty, with no alert. On confirm: `mirror` (no timeout, cancellable), then `describe` if the description is not empty, then refresh and select the new mirror.
 - **FR-19** Sync Now (⌥⌘R) runs `sync` on the selected mirror, then refreshes and reloads the mirror header. A failure shows an error alert with the server message.
 - **FR-20** Detach from Upstream asks for confirmation (section 4), then runs `detach` and refreshes. Open on GitHub opens the upstream URL without `.git` in the default browser.
 
@@ -318,6 +319,7 @@ The store is the only caller of `GitShellClient`, and the transport is the only 
 | Models | GitShellKit | `Repository`, `MirrorInfo`, `Ref`, `Commit`, `MirrorStatus`: immutable `Sendable` value types (section 7). |
 | `Validation` | GitShellKit | Repository-name and GitHub-URL rules matching the server, plus URL normalisation and name suggestion. |
 | `ServerSettings` | GitShellKit | host, user, port, repository path; clone URL builder. |
+| `GitHubClient` | GitShellKit | `Sendable` struct that reads a repository's description from GitHub's REST API (FR-18). Its URL loader is injectable, so tests use no network. |
 | `RepositoryStore` | app | `@MainActor @Observable` state and all orchestration: connection state, list, selection, refs, history, mirror status, running operations (section 8). |
 | `MainWindowController` | app | Window, toolbar, split views, the whole-window states. |
 | `RepositoriesViewController` | app | Repositories table, inline editing, its context menu. |
@@ -330,7 +332,7 @@ The store is the only caller of `GitShellClient`, and the transport is the only 
 
 **Rules**
 
-- View controllers never call `GitShellClient` directly. They call methods on `RepositoryStore` and render its state.
+- View controllers never call `GitShellClient` or `GitHubClient` directly. They call methods on `RepositoryStore` and render its state.
 - `RepositoryStore` is the only place that decides what happens after a command: refresh, selection, alerts.
 - Views observe the store with `withObservationTracking`, wrapped in a small helper that registers again after every change. Each view controller sets this up in `viewDidLoad`.
 - Tables are fed by `NSTableViewDiffableDataSource` with stable identifiers: repository name; full refname; commit hash.
@@ -589,7 +591,7 @@ GitShell/
 │   │   ├── Transport/               # SSHTransport, ProcessSSHTransport, AsyncSemaphore
 │   │   ├── Protocol/                # GitShellCommand, RecordParser, GitShellError
 │   │   ├── Models/
-│   │   ├── Client/                  # GitShellClient
+│   │   ├── Client/                  # GitShellClient, GitHubClient
 │   │   └── Support/                 # Validation, ServerSettings
 │   └── Tests/GitShellKitTests/
 │       └── Fixtures/                # protocol output samples, fake-ssh script
@@ -635,9 +637,10 @@ All of `GitShellKit` is covered by Swift Testing with no network access. The app
 | Parser | every record type; TAB inside the last field; empty optional fields; empty output; missing trailing newline; invalid UTF-8; too few fields; non-numeric date or size; `sync-state` inconsistent with `upstream`; ref prefixes other than heads and tags are skipped | fixture strings in `Fixtures/`, `@Test(arguments:)` |
 | Error mapping | every exit status and error code from section 2; unknown code; exit 255; exit 1 with raw stderr; the error line preceded by other stderr lines; empty stderr | constructed `CommandResult` values |
 | Commands | argument list for every command; stdin only for `describe`; validation runs before the transport is called | a recording fake `SSHTransport` |
-| Validation | names: `slopctl`, `a`, `_x`, `v1.2` valid; `bad/name`, `../x`, `foo.git`, `-x`, `.hidden`, `a b`, empty invalid. URLs: `github.com/o/r`, `https://github.com/o/r.git`, trailing `/` valid; other hosts, `https://github.com/a`, `https://github.com/a/b/c`, `https://github.com/--upload-pack=x/b`, `https://github.com/../etc`, `http://` invalid; name suggestion | `@Test(arguments:)` |
+| Validation | names: `slopctl`, `a`, `_x`, `v1.2` valid; `bad/name`, `../x`, `foo.git`, `-x`, `.hidden`, `a b`, empty invalid. URLs: `github.com/o/r`, `https://github.com/o/r.git`, trailing `/` valid; other hosts, `https://github.com/a`, `https://github.com/a/b/c`, `https://github.com/--upload-pack=x/b`, `https://github.com/../etc`, `http://` invalid; name suggestion; `<owner>/<repo>` path | `@Test(arguments:)` |
+| GitHub description | request URL drops `.git`; description trimmed; `null` or missing description is empty; a non-200 response throws; an invalid URL throws without a request | `GitHubClient` with a stub loader |
 | Process transport | argument and stdin passing; 5 MB on stdout and stderr at once completes without deadlock; exit status passed through; timeout sends SIGTERM then SIGKILL; task cancellation ends the process; at most 4 processes at once | a fake-ssh shell script in `Fixtures/` set as the executable path; it echoes its arguments, stdin and environment variables that steer its output and exit status |
-| Store | selection kept across refresh, follows a rename, moves to the next row after delete; stale `refs`/`log` results dropped after a selection change; changes serialised and `isChanging` toggled; `.connection` moves to the failed state; protocol mismatch blocks | `@MainActor` tests with a fake `GitShellClient` behind a protocol |
+| Store | selection kept across refresh, follows a rename, moves to the next row after delete; stale `refs`/`log` results dropped after a selection change; changes serialised and `isChanging` toggled; `.connection` moves to the failed state; protocol mismatch blocks; a failed GitHub request gives an empty description | `@MainActor` tests with a fake `GitShellClient` behind a protocol |
 
 The app target has no UI tests. The store holds all the logic and is tested directly; the views only render it.
 

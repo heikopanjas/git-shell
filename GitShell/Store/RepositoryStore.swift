@@ -55,6 +55,7 @@ final class RepositoryStore {
 
     @ObservationIgnored private var client: any GitShellClientProtocol
     @ObservationIgnored private let makeClient: (ServerSettings) -> any GitShellClientProtocol
+    @ObservationIgnored private let gitHub: GitHubClient
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var connectTask: Task<Void, Never>?
@@ -68,12 +69,13 @@ final class RepositoryStore {
     @ObservationIgnored private var idleWaiters: [CheckedContinuation<Void, Never>] = []
 
     init(
-        defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init,
+        defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init, gitHub: GitHubClient = GitHubClient(),
         makeClient: @escaping (ServerSettings) -> any GitShellClientProtocol
     ) {
         let settings = ServerSettings.load(from: defaults)
         self.defaults = defaults
         self.now = now
+        self.gitHub = gitHub
         self.makeClient = makeClient
         self.settings = settings
         self.client = makeClient(settings)
@@ -565,6 +567,12 @@ final class RepositoryStore {
 
     /// FR-19
     @discardableResult
+    /// GitHub's description for the Mirror sheet (FR-18). Empty when the repository has none or GitHub can't be reached:
+    /// the description is optional, so a failure needs no alert.
+    func gitHubDescription(forURL url: String) async -> String {
+        return (try? await self.gitHub.description(ofGitHubURL: url)) ?? ""
+    }
+
     func syncRepository(_ name: String) -> Task<Bool, Never>? {
         return self.performChange(failureTitle: "Couldn't sync “\(name)”", success: .keep) { client in
             try await client.sync(name)

@@ -57,6 +57,14 @@ struct ValidationTests {
         #expect(Validation.suggestedName(forGitHubURL: input) == name)
     }
 
+    @Test(arguments: [
+        ("https://github.com/apple/swift.git", "apple/swift"),
+        ("github.com/o/my.repo/", "o/my.repo")
+    ])
+    func gitHubRepositoryPath(input: String, path: String) {
+        #expect(Validation.gitHubRepositoryPath(input) == path)
+    }
+
     @Test func safeRevisions() {
         #expect(Validation.isSafeRevision("refs/heads/feature/x") == true)
         #expect(Validation.isSafeRevision("HEAD~3") == true)
