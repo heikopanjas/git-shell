@@ -4,6 +4,16 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-01 09:00 (v0.4.0, adjustable list fonts)
+
+- the repositories table and the history table each have their own font (fr-26): format > show fonts (cmd-t) opens the font panel for the focused table; view > bigger, smaller, actual size (cmd-plus, cmd-minus, cmd-0) change the size by 1 pt between 9 and 36 pt
+- new FontAdjustableTableView (app, UI) handles the font panel, the size actions, row height (line height plus 8 pt, which keeps 24 pt rows at 13 pt) and saving; RepositoriesTableView now subclasses it
+- fonts are saved as archived NSFont under ui.repositoriesFont and ui.historyFont; the system font is saved as no value, so a later system font change still applies
+- the commit hash column stays monospaced at the chosen size; DisplayFormat.monospacedFont and the font parameter of TextCellView were removed as unused
+- rationale: the owner asked for adjustable fonts per list that survive restarts; the standard font panel gives family, typeface and size without a custom settings ui
+- spec gained fr-26, menu rows, a persisted-state row and an m4 acceptance item; readme shortcuts updated
+- version bump: 0.3.0 to 0.4.0 (MINOR - new feature)
+
 ### 2026-12-01 08:20 (v0.3.0, server scripts added)
 
 - added the deployed server bundle as Server/ (capitalised like Docs/): gsc-lib.sh, git-shell-commands/ (13 protocol commands plus help), bin/sync-mirrors and PROTOCOL.md; docs now say Server/ instead of server/

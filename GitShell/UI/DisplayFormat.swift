@@ -4,7 +4,6 @@ import AppKit
 @MainActor
 enum DisplayFormat {
     static let shortHashLength = 7
-    static let monospacedFont = NSFont.monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 
     private static let relativeFormatter: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()

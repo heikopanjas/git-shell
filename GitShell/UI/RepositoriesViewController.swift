@@ -104,6 +104,7 @@ final class RepositoriesViewController: NSViewController, NSTableViewDelegate, N
         table.addTableColumn(size)
         table.autosaveName = "RepositoriesTable"
         table.autosaveTableColumns = true
+        table.restoreFont(defaultsKey: "ui.repositoriesFont")
 
         let dataSource = RepositoriesDataSource(tableView: table) { [weak self] tableView, column, _, name in
             guard let self else {
@@ -179,6 +180,7 @@ final class RepositoriesViewController: NSViewController, NSTableViewDelegate, N
         let cell =
             tableView.makeView(withIdentifier: column.identifier, owner: nil) as? TextCellView
             ?? self.makeTextCell(key: key, identifier: column.identifier)
+        cell.textField?.font = self.tableView.listFont
         switch key {
             case .kind:
                 break

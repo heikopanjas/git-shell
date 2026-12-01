@@ -30,7 +30,7 @@ The full design is in `Docs/SPECIFICATION.md`. Read the relevant section before 
 - **Version Control:** Git
 - **Package Manager:** Swift Package Manager, for the local `GitShellKit` package only; no third-party dependencies. The Xcode project is generated with XcodeGen from `project.yml`.
 - **License:** MIT
-- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.3.0)
+- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.4.0)
 - **Bundle identifier:** `com.panjas.git-shell` (confirmed; UserDefaults live in this domain)
 
 ## Session Protocol
@@ -97,7 +97,7 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 
 ### Development Guidelines
 
-`Docs/SPECIFICATION.md` is the source of truth. Functional requirements have fixed IDs (FR-1 to FR-25); refer to them in tests, commits and comments.
+`Docs/SPECIFICATION.md` is the source of truth. Functional requirements have fixed IDs (FR-1 to FR-26); refer to them in tests, commits and comments.
 
 - **UI.** AppKit only. No SwiftUI views, no Mac Catalyst, no storyboards, no XIBs. Menus are built in code (`MainMenu`).
 - **Dependencies.** None beyond the SDK. No libgit2, no third-party Swift packages.

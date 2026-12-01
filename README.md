@@ -86,6 +86,7 @@ On launch, GitShell checks the server's protocol version, then loads the reposit
 | Copy Clone URL | ⇧⌘C |
 | Copy Commit Hash | ⌥⌘C |
 | Filter | ⌘F |
+| Font of the focused list | ⌘T (font panel), ⌘+, ⌘−, ⌘0 |
 | Rename | Return on the selected repository |
 | Move to Trash | ⌘⌫ |
 | Settings | ⌘, |
@@ -103,7 +104,7 @@ Mirroring a large repository can take minutes. The sheet stays open with a progr
 | Port | `22` | the ssh connection |
 | Repository path | `repos` | clone URLs only; the server's repository directory is fixed on the server |
 
-The defaults are placeholders: set Host and Repository path to your server before the first connection. Apply saves the settings and reconnects. Everything else (window frame, split positions, column widths and sort order, last selection) is saved automatically. Repository data is never cached; the server is the only source of truth.
+The defaults are placeholders: set Host and Repository path to your server before the first connection. Apply saves the settings and reconnects. Everything else (window frame, split positions, column widths, the fonts of the repository and history lists and sort order, last selection) is saved automatically. Repository data is never cached; the server is the only source of truth.
 
 ### Troubleshooting
 
@@ -138,7 +139,7 @@ A few details that matter:
 - Commands time out after 30 seconds. `sync` gets 11 minutes, because the server may wait up to 10 for a cron sync of the same mirror. `mirror` has no timeout; you cancel it. A timed-out or cancelled command gets SIGTERM, then SIGKILL 2 seconds later.
 - Results that arrive after the selection has moved on are dropped, so a slow `refs` for one repository can't overwrite the next one.
 
-[Docs/SPECIFICATION.md](Docs/SPECIFICATION.md) is the full design: the server protocol (section 2), functional requirements FR-1 to FR-25 (section 3), the UI, architecture, transport, parsing and concurrency rules.
+[Docs/SPECIFICATION.md](Docs/SPECIFICATION.md) is the full design: the server protocol (section 2), functional requirements FR-1 to FR-26 (section 3), the UI, architecture, transport, parsing and concurrency rules.
 
 ## Project layout
 
@@ -186,7 +187,7 @@ The server scripts aren't covered by this test suite. Test changes to them again
 
 ## Status
 
-Version 0.3.0. The spec has four milestones:
+Version 0.4.0. The spec has four milestones:
 
 - **M1, GitShellKit.** Done. All tests pass, and the client reads the real server.
 - **M2, read-only app.** Done. Checked against the real server with read-only commands: list, refs, history, mirror status.

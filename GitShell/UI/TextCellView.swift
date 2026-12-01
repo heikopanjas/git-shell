@@ -3,7 +3,7 @@ import AppKit
 /// A table cell with one single-line text field, editable on demand.
 @MainActor
 final class TextCellView: NSTableCellView {
-    init(identifier: NSUserInterfaceItemIdentifier, alignment: NSTextAlignment = .natural, font: NSFont? = nil) {
+    init(identifier: NSUserInterfaceItemIdentifier, alignment: NSTextAlignment = .natural) {
         super.init(frame: .zero)
         self.identifier = identifier
         let textField = NSTextField(labelWithString: "")
@@ -13,9 +13,6 @@ final class TextCellView: NSTableCellView {
         textField.drawsBackground = false
         textField.isBordered = false
         textField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        if let font {
-            textField.font = font
-        }
         textField.translatesAutoresizingMaskIntoConstraints = false
         self.addSubview(textField)
         NSLayoutConstraint.activate([

@@ -166,6 +166,10 @@ Each requirement has a fixed ID (FR-n) so tests, commits and comments can refer 
 
 - **FR-25** A failed action shows a sheet-style alert attached to the main window. The title is action-specific (for example "Couldn't rename “slopctl”") and the informative text is the server's message. Validation errors in sheets are shown inline and never reach the server.
 
+**Appearance**
+
+- **FR-26** The repositories table and the history table each have their own font. With one of them focused, Format > Show Fonts (⌘T) opens the font panel (family, typeface, size), and View > Bigger (⌘+), Smaller (⌘−) and Actual Size (⌘0) change the size by 1 pt between 9 and 36 pt or go back to the system font. Rows grow with the font. The commit hash column keeps a monospaced font at the chosen size. Each table's font is saved and restored at the next launch; the default system font is saved as no value.
+
 ## 4. User interface
 
 One main window: the repositories table across the full width on top, and below it branches & tags on the left and history on the right. The repository table has eight fields, so it gets the whole width rather than a narrow column.
@@ -221,7 +225,7 @@ One main window: the repositories table across the full width on top, and below 
 | Subject | commit subject; merge commits (more than one parent) get an SF Symbol `arrow.triangle.merge` before it | flexible |
 | Author | author name | 160 pt |
 | Date | relative time, tooltip with the full date | 120 pt |
-| Commit | first 7 characters of the hash, monospaced | 80 pt |
+| Commit | first 7 characters of the hash, monospaced at the list font size (FR-26) | 80 pt |
 
 **Menus** (built in code, no nib)
 
@@ -234,7 +238,9 @@ One main window: the repositories table across the full width on top, and below 
 | Edit | Copy Clone URL | ⇧⌘C | a repository is selected |
 | Edit | Copy Commit Hash | ⌥⌘C | a commit or ref is selected |
 | Edit | Find | ⌘F | always (focuses the search field) |
+| Format | Show Fonts | ⌘T | always (changes apply to the focused repositories or history table) |
 | View | Refresh | ⌘R | connected |
+| View | Bigger, Smaller, Actual Size | ⌘+, ⌘−, ⌘0 | the repositories or history table has focus |
 | Repository | Rename | Return in table | a repository is selected |
 | Repository | Edit Description | — | a repository is selected |
 | Repository | Set as Default Branch | — | a non-default branch of a normal repository is selected |
@@ -325,6 +331,7 @@ The store is the only caller of `GitShellClient`, and the transport is the only 
 | `RepositoryStore` | app | `@MainActor @Observable` state and all orchestration: connection state, list, selection, refs, history, mirror status, running operations (section 8). |
 | `MainWindowController` | app | Window, toolbar, split views, the whole-window states. |
 | `RepositoriesViewController` | app | Repositories table, inline editing, its context menu. |
+| `FontAdjustableTableView` | app | `NSTableView` subclass for the repositories and history tables: font panel, Bigger/Smaller/Actual Size, saved font (FR-26). |
 | `RefsViewController` | app | Branches & tags outline. |
 | `HistoryViewController` | app | History table and paging (FR-9). |
 | `MirrorHeaderView` | app | The strip described in section 4. |
@@ -565,6 +572,7 @@ One small settings window (⌘,) with four fields. Everything is stored in `User
 | Window frame | `NSWindow` frame autosave name `MainWindow` |
 | Split positions | `NSSplitView` autosave names `MainSplit`, `DetailSplit` |
 | Table column widths, order, sort | `NSTableView` autosave names `RepositoriesTable`, `HistoryTable` |
+| List fonts (FR-26) | `UserDefaults` keys `ui.repositoriesFont`, `ui.historyFont` (archived `NSFont`; absent for the system font) |
 | ssh control sockets | `/tmp/gitshell-<uid>/`, disposable |
 
 Nothing about the repositories is cached across launches. The server is the only source of truth.
@@ -681,10 +689,11 @@ Every action in FR-11 to FR-15 and FR-18 to FR-20, the alerts, change serialisat
 
 **M4 — Polish and release**
 
-Settings window, menu validation, keyboard navigation (Tab between panes, arrow keys in every list, Return to rename), app icon, signed and notarized build.
+Settings window, menu validation, list fonts (FR-26), keyboard navigation (Tab between panes, arrow keys in every list, Return to rename), app icon, signed and notarized build.
 
 - [ ] Every menu item's enabled state matches the table in section 4.
 - [ ] The app can be used without a mouse for browsing, renaming and refreshing.
+- [ ] A font and size chosen for the repositories table and another for the history table are both back after quitting and relaunching; Actual Size returns to the system font.
 - [ ] A Developer ID build, notarized and stapled, launches on a second Mac and connects.
 
 ## 13. Out of scope and future work

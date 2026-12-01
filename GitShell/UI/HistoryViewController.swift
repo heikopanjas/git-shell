@@ -15,7 +15,7 @@ final class HistoryViewController: NSViewController, NSTableViewDelegate, NSMenu
     /// FR-9: load more when the user scrolls within this many rows of the end.
     private static let loadMoreThreshold = 10
 
-    let tableView = NSTableView()
+    let tableView = FontAdjustableTableView()
     private let store: RepositoryStore
     private let scrollView = NSScrollView()
     private let footer = NSTextField(labelWithString: "Showing the latest 1000 commits")
@@ -102,6 +102,7 @@ final class HistoryViewController: NSViewController, NSTableViewDelegate, NSMenu
         table.addTableColumn(Self.column(.commit, title: "Commit", width: 80))
         table.autosaveName = "HistoryTable"
         table.autosaveTableColumns = true
+        table.restoreFont(defaultsKey: "ui.historyFont")
 
         self.dataSource = NSTableViewDiffableDataSource<Int, String>(tableView: table) { [weak self] tableView, column, _, hash in
             guard let self else {
@@ -142,19 +143,17 @@ final class HistoryViewController: NSViewController, NSTableViewDelegate, NSMenu
                 tableView.makeView(withIdentifier: column.identifier, owner: nil) as? CommitSubjectCellView
                 ?? CommitSubjectCellView(identifier: column.identifier)
             cell.configure(subject: commit.subject, isMerge: commit.isMerge)
+            cell.textField?.font = self.tableView.listFont
             return cell
         }
-        var cell = tableView.makeView(withIdentifier: column.identifier, owner: nil) as? TextCellView
-        if cell == nil {
-            if kind == .commit {
-                cell = TextCellView(identifier: column.identifier, font: DisplayFormat.monospacedFont)
-            }
-            else {
-                cell = TextCellView(identifier: column.identifier)
-            }
+        let cell =
+            tableView.makeView(withIdentifier: column.identifier, owner: nil) as? TextCellView
+            ?? TextCellView(identifier: column.identifier)
+        if kind == .commit {
+            cell.textField?.font = self.tableView.monospacedListFont
         }
-        guard let cell else {
-            return NSView()
+        else {
+            cell.textField?.font = self.tableView.listFont
         }
         switch kind {
             case .subject:

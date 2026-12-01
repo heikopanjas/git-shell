@@ -9,6 +9,7 @@ enum MainMenu {
         mainMenu.addItem(Self.submenuItem(Self.applicationMenu()))
         mainMenu.addItem(Self.submenuItem(Self.fileMenu()))
         mainMenu.addItem(Self.submenuItem(Self.editMenu()))
+        mainMenu.addItem(Self.submenuItem(Self.formatMenu()))
         mainMenu.addItem(Self.submenuItem(Self.viewMenu()))
         mainMenu.addItem(Self.submenuItem(Self.repositoryMenu()))
         let windowMenu = Self.windowMenu()
@@ -90,9 +91,22 @@ enum MainMenu {
         return menu
     }
 
+    /// FR-26: the font panel changes the font of the focused list.
+    private static func formatMenu() -> NSMenu {
+        let menu = NSMenu(title: "Format")
+        let showFonts = Self.item("Show Fonts", #selector(NSFontManager.orderFrontFontPanel(_:)), key: "t")
+        showFonts.target = NSFontManager.shared
+        menu.addItem(showFonts)
+        return menu
+    }
+
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: "View")
         menu.addItem(Self.item("Refresh", #selector(MainWindowController.refresh(_:)), key: "r"))
+        menu.addItem(.separator())
+        menu.addItem(Self.item("Bigger", #selector(FontAdjustableTableView.makeListFontBigger(_:)), key: "+"))
+        menu.addItem(Self.item("Smaller", #selector(FontAdjustableTableView.makeListFontSmaller(_:)), key: "-"))
+        menu.addItem(Self.item("Actual Size", #selector(FontAdjustableTableView.resetListFont(_:)), key: "0"))
         menu.addItem(.separator())
         menu.addItem(Self.item("Show Toolbar", #selector(NSWindow.toggleToolbarShown(_:)), key: "t", modifiers: [.command, .option]))
         menu.addItem(Self.item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), key: "f", modifiers: [.command, .control]))
