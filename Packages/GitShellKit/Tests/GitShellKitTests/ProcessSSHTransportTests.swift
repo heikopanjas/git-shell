@@ -20,7 +20,7 @@ struct ProcessSSHTransportTests {
         #expect(
             arguments == [
                 "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2",
-                "-o", "ControlMaster=no", "-p", "22", "git@panjas.com", "rename", "old", "new"
+                "-o", "ControlMaster=no", "-p", "22", "git@git.example.com", "rename", "old", "new"
             ])
         #expect(Self.lines(result.standardOutput).last == "stdin:")
     }

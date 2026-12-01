@@ -68,7 +68,7 @@ struct ValidationTests {
 
     @Test func serverSettingsRules() {
         #expect(ServerSettings.standard.isValid == true)
-        #expect(ServerSettings.standard.cloneURL(for: "slopctl") == "git@panjas.com:heiko/slopctl.git")
+        #expect(ServerSettings.standard.cloneURL(for: "slopctl") == "git@git.example.com:repos/slopctl.git")
         #expect(ServerSettings(host: "a b", user: "git", port: 22, repositoryPath: "x").isValid == false)
         #expect(ServerSettings(host: "-oProxyCommand=x", user: "git", port: 22, repositoryPath: "x").isValid == false)
         #expect(ServerSettings(host: "h", user: "git", port: 0, repositoryPath: "x").isValid == false)

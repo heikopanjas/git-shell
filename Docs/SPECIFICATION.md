@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-GitShell is a native macOS app, built with AppKit, for managing the bare Git repositories and GitHub mirrors on panjas.com. Its only connection to the server is `ssh git@panjas.com <command>`, using the commands defined in section 2. It replaces typing those ssh commands by hand with a window of three panes.
+GitShell is a native macOS app, built with AppKit, for managing the bare Git repositories and GitHub mirrors on a Git server reached over SSH. Its only connection to the server is `ssh git@<host> <command>`, using the commands defined in section 2. It replaces typing those ssh commands by hand with a window of three panes.
 
 **Goals**
 
@@ -32,16 +32,16 @@ The server side already exists and is tested. GitShell consumes protocol version
 
 | Item | Value |
 | --- | --- |
-| SSH login | `git@panjas.com`, login shell `git-shell` |
+| SSH login | `git@<host>`, login shell `git-shell` |
 | Commands | `/home/git/git-shell-commands/<command>`, shared helpers in `/home/git/.gsc-lib.sh` |
-| Repositories | `/home/git/heiko/<name>.git` (bare) |
-| Clone URL | `git@panjas.com:heiko/<name>.git` |
+| Repositories | `/home/git/repos/<name>.git` (bare) |
+| Clone URL | `git@<host>:<repository path>/<name>.git` |
 | Trash | `/home/git/.trash/<name>.git.<YYYYMMDDTHHMMSSZ>` |
 | Mirror sync | cron job `/home/git/bin/sync-mirrors`, every 30 minutes |
 
 **Conventions**
 
-- One ssh process per command: `/usr/bin/ssh <options> git@panjas.com <command> [args…]`.
+- One ssh process per command: `/usr/bin/ssh <options> git@<host> <command> [args…]`.
 - stdout is UTF-8, one record per line, fields separated by TAB, lines ending in LF.
 - The **last field** of every record is free text and may contain TABs. Split each line into exactly N fields.
 - An empty field is an empty string between TABs.
@@ -134,7 +134,7 @@ Each requirement has a fixed ID (FR-n) so tests, commits and comments can refer 
 
 - **FR-8** Selecting a repository runs `refs`. Branches are listed first, then tags. The default branch is marked and selected automatically.
 - **FR-9** Selecting a branch or tag runs `log <name> <full refname> 50`. When the user scrolls within 10 rows of the end, run `log` again with the count raised by 50 and replace the list. The order is stable, so the rows already shown stay put. The count stops at 1000, and the list ends with a footer: "Showing the latest 1000 commits".
-- **FR-10** For an empty repository (`refs` returns nothing), the history pane shows: "Empty repository. Push to git@panjas.com:heiko/\<name>.git" with a Copy Clone URL button.
+- **FR-10** For an empty repository (`refs` returns nothing), the history pane shows: "Empty repository. Push to git@\<host>:\<repository path>/\<name>.git" with a Copy Clone URL button.
 
 **Repository actions**
 
@@ -299,9 +299,9 @@ Four layers, each using only the one below it. The lower two live in the Swift p
                                               BatchMode, ControlMaster
                                                      │ one shared connection
                                                      ▼
-          GitHub  ◀──────── fetch ────────────  panjas.com
+          GitHub  ◀──────── fetch ────────────  git server
           public repositories,                  git-shell-commands,
-          mirrored every 30 minutes             /home/git/heiko/*.git
+          mirrored every 30 minutes             /home/git/repos/*.git
 ```
 
 The store is the only caller of `GitShellClient`, and the transport is the only code that starts a process. Mirror syncing runs on the server and never goes through the app.
@@ -545,10 +545,10 @@ One small settings window (⌘,) with four fields. Everything is stored in `User
 
 | Setting | Key | Default | Rule |
 | --- | --- | --- | --- |
-| Host | `server.host` | `panjas.com` | not empty, no whitespace, no leading `-` (ssh would read it as an option) |
+| Host | `server.host` | `git.example.com` | not empty, no whitespace, no leading `-` (ssh would read it as an option) |
 | User | `server.user` | `git` | not empty, no whitespace, no leading `-` |
 | Port | `server.port` | `22` | 1–65535 |
-| Repository path (clone URLs only) | `server.repositoryPath` | `heiko` | not empty, no whitespace, no leading or trailing `/` |
+| Repository path (clone URLs only) | `server.repositoryPath` | `repos` | not empty, no whitespace, no leading or trailing `/` |
 
 - The settings window is a plain `NSWindowController` with a grid of labels and text fields and an Apply button. Apply is enabled only when every field is valid and something changed. Apply saves the values and reconnects (FR-1).
 - Repository path only affects clone URLs. The server's own repository directory is fixed in `gsc-lib.sh`.
@@ -641,7 +641,7 @@ All of `GitShellKit` is covered by Swift Testing with no network access. The app
 
 The app target has no UI tests. The store holds all the logic and is tested directly; the views only render it.
 
-**Server scripts:** not tested by this project's test suite. The bundle in `server/` was tested against throwaway repositories through a real `git-shell` before deployment and works on panjas.com. Changes to it need the same kind of test.
+**Server scripts:** not tested by this project's test suite. The bundle in `server/` was tested against throwaway repositories through a real `git-shell` before deployment and works on the production server. Changes to it need the same kind of test.
 
 ## 12. Milestones and acceptance criteria
 
@@ -652,13 +652,13 @@ Four milestones, built in order. A milestone is done when its automated tests pa
 Transport, commands, parser, models, errors, validation, client, all tests from section 11.
 
 - [ ] `swift test --package-path Packages/GitShellKit` passes with no warnings under strict concurrency.
-- [ ] A temporary test against the real server (not committed) gets `1` from `protocol` and the same repositories from `list()` as `ssh git@panjas.com list`.
+- [ ] A temporary test against the real server (not committed) gets `1` from `protocol` and the same repositories from `list()` as `ssh git@<host> list`.
 
 **M2 — Read-only app**
 
 Window, three panes, mirror header, filter, refresh, Copy Clone URL, Copy Commit Hash, every empty and error state. FR-1 to FR-10, FR-16, FR-17, FR-21, FR-23, FR-24.
 
-- [ ] With ssh-agent loaded, the app shows the same repositories as `ssh git@panjas.com list`, with mirrors and failed syncs marked.
+- [ ] With ssh-agent loaded, the app shows the same repositories as `ssh git@<host> list`, with mirrors and failed syncs marked.
 - [ ] Selecting a repository shows its branches and tags, with the default branch selected and its history loaded.
 - [ ] Scrolling the history of a repository with more than 50 commits loads more without the list jumping.
 - [ ] With the network off, the connection-failed state appears; with it back on, Retry recovers.
@@ -668,7 +668,7 @@ Window, three panes, mirror header, filter, refresh, Copy Clone URL, Copy Commit
 
 Every action in FR-11 to FR-15 and FR-18 to FR-20, the alerts, change serialisation, FR-22, FR-25.
 
-- [ ] Create, rename, edit description, set default branch and move to trash each work, and `ssh git@panjas.com list` confirms the result.
+- [ ] Create, rename, edit description, set default branch and move to trash each work, and `ssh git@<host> list` confirms the result.
 - [ ] Creating a repository with an existing name shows the server's `exists` message in an alert.
 - [ ] Mirroring a public GitHub repository succeeds; cancelling a mirror halfway leaves no repository behind.
 - [ ] Sync Now updates the mirror header; Detach turns the mirror into a normal repository.

@@ -45,7 +45,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate {
             field.delegate = self
         }
         self.portField.alignment = .right
-        self.pathField.placeholderString = "heiko"
+        self.pathField.placeholderString = "repos"
         self.problemLabel.textColor = .systemRed
         self.problemLabel.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
         self.problemLabel.isHidden = true

@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-01 (v0.2.2, server name removed from the repository)
+
+- removed the server's real host name from the code, tests, spec, README and AGENTS.md; prose now says a git server reached over ssh and uses git@<host>
+- default settings are now placeholders: host git.example.com, repository path repos (was the real host and a personal path); the settings field placeholder follows
+- readme says to set host and repository path before the first connection
+- the 2026-11-30 13:45 entry keeps its old wording, since the log is append-only
+- rationale: the repository is public on GitHub and should not name or default to one private server
+- version bump: 0.2.1 to 0.2.2 (PATCH - changed default settings, no new feature)
+
 ### 2026-11-30 14:10 (v0.2.1, develop is the default branch)
 
 - the owner created develop and made it the default branch on GitHub; main and develop both point at 6bb9bfe

@@ -32,8 +32,9 @@ struct ErrorMappingTests {
     }
 
     @Test func exit255IsConnectionError() {
-        let error = RecordParser.error(from: Self.result(exit: 255, stderr: "ssh: connect to host panjas.com port 22: Connection refused\r\n"))
-        #expect(error == .connection(message: "ssh: connect to host panjas.com port 22: Connection refused"))
+        let error = RecordParser.error(
+            from: Self.result(exit: 255, stderr: "ssh: connect to host git.example.com port 22: Connection refused\r\n"))
+        #expect(error == .connection(message: "ssh: connect to host git.example.com port 22: Connection refused"))
     }
 
     @Test func exit1WithRawGitStderrIsUnexpected() {

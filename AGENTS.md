@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 <!-- {preamble} -->
 
@@ -14,7 +14,7 @@ Run `/init-session` at the beginning of each new session, OR read this entire fi
 
 ## Mission Statement
 
-GitShell is a native macOS app for managing the bare Git repositories and GitHub mirrors on panjas.com. It replaces typing `ssh git@panjas.com <command>` by hand with one window of three panes: repositories on top, branches & tags and commit history below.
+GitShell is a native macOS app for managing the bare Git repositories and GitHub mirrors on a Git server reached over SSH. It replaces typing `ssh git@<host> <command>` by hand with one window of three panes: repositories on top, branches & tags and commit history below.
 
 It lists every repository and mirror with default branch, last change, size and mirror health. It creates, renames, describes and deletes repositories, creates, syncs and detaches mirrors, sets the default branch, and browses branches, tags and history.
 
@@ -30,7 +30,7 @@ The full design is in `Docs/SPECIFICATION.md`. Read the relevant section before 
 - **Version Control:** Git
 - **Package Manager:** Swift Package Manager, for the local `GitShellKit` package only; no third-party dependencies. The Xcode project is generated with XcodeGen from `project.yml`.
 - **License:** MIT
-- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.2.1)
+- **Version:** `MARKETING_VERSION` in `project.yml` is the version manifest (currently 0.2.2)
 - **Bundle identifier:** `com.panjas.git-shell` (confirmed; UserDefaults live in this domain)
 
 ## Session Protocol
@@ -154,7 +154,7 @@ On this Mac, Xcode writes build products to `.build/Products/<configuration>/` (
 - The app runs only the protocol commands from spec section 2 on the server, nothing else.
 - ssh always runs with `BatchMode=yes`. The app never edits `known_hosts`.
 - App Sandbox off (the app runs `/usr/bin/ssh`), Hardened Runtime on with no exceptions.
-- Ask before running any changing command (`create`, `delete`, `rename`, `describe`, `set-head`, `mirror`, `sync`, `detach`) against the real panjas.com server. `detach` cannot be undone.
+- Ask before running any changing command (`create`, `delete`, `rename`, `describe`, `set-head`, `mirror`, `sync`, `detach`) against the owner's real server. `detach` cannot be undone.
 - Changes to the scripts in `server/` must be tested against throwaway repositories through a real `git-shell` before they are deployed. This project's test suite does not cover them.
 
 ### Testing

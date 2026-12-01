@@ -2,7 +2,7 @@ import Foundation
 
 /// Where the server is and how clone URLs look (spec section 9).
 public struct ServerSettings: Sendable, Hashable {
-    public static let standard = ServerSettings(host: "panjas.com", user: "git", port: 22, repositoryPath: "heiko")
+    public static let standard = ServerSettings(host: "git.example.com", user: "git", port: 22, repositoryPath: "repos")
 
     public let host: String
     public let user: String

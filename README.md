@@ -1,6 +1,6 @@
 # GitShell
 
-GitShell is a native macOS app for the bare Git repositories and GitHub mirrors on panjas.com. Instead of typing `ssh git@panjas.com list` and friends by hand, you get one window with three panes: repositories across the top, branches and tags on the lower left, commit history on the lower right.
+GitShell is a native macOS app for the bare Git repositories and GitHub mirrors on a Git server reached over SSH. Instead of typing `ssh git@<host> list` and friends by hand, you get one window with three panes: repositories across the top, branches and tags on the lower left, commit history on the lower right.
 
 The app talks to the server only through `/usr/bin/ssh`, one process per command, using the commands the server's `git-shell` login already offers. Nothing new runs on the server. There is no web UI, no database and no daemon, and the app stores no credentials.
 
@@ -13,7 +13,7 @@ It is a personal tool for one user, the server owner, distributed outside the Ap
 - Mirrors public GitHub repositories, syncs them on demand and detaches them into normal repositories. The server syncs mirrors every 30 minutes on its own. Detach can't be undone.
 - Sets the default branch of a normal repository. Mirrors follow GitHub's default branch.
 - Shows branches and tags with the default branch selected, and the commit history of the selected ref. History loads 50 commits at a time as you scroll, up to 1000.
-- Copies clone URLs (`git@panjas.com:heiko/<name>.git`) and commit hashes.
+- Copies clone URLs (`git@<host>:<repository path>/<name>.git`) and commit hashes.
 - Filters the repository list by name or description.
 
 Browsing works while a change is running. Changes run one at a time, so a second change waits until the first one has finished.
@@ -23,8 +23,8 @@ Browsing works while a change is running. Changes run one at a time, so a second
 To run the app:
 
 - macOS 15.0 or later
-- An SSH key that can log in as `git@panjas.com`, loaded into the macOS ssh-agent or configured in `~/.ssh/config`
-- The server's host key in `~/.ssh/known_hosts`. Run `ssh git@panjas.com protocol` once in Terminal; it should print `1`.
+- An SSH key that can log in as `git@<host>`, loaded into the macOS ssh-agent or configured in `~/.ssh/config`
+- The server's host key in `~/.ssh/known_hosts`. Run `ssh git@<host> protocol` once in Terminal; it should print `1`.
 
 ssh runs with `BatchMode=yes`, because a GUI app has no terminal to answer prompts. A missing key, a key with a passphrase that isn't in the agent, or an unknown host key makes the connection fail instead of asking. The app never edits `known_hosts`.
 
@@ -98,16 +98,16 @@ Mirroring a large repository can take minutes. The sheet stays open with a progr
 
 | Setting | Default | Used for |
 | --- | --- | --- |
-| Host | `panjas.com` | the ssh connection |
+| Host | `git.example.com` | the ssh connection |
 | User | `git` | the ssh connection |
 | Port | `22` | the ssh connection |
-| Repository path | `heiko` | clone URLs only; the server's repository directory is fixed on the server |
+| Repository path | `repos` | clone URLs only; the server's repository directory is fixed on the server |
 
-Apply saves the settings and reconnects. Everything else (window frame, split positions, column widths and sort order, last selection) is saved automatically. Repository data is never cached; the server is the only source of truth.
+The defaults are placeholders: set Host and Repository path to your server before the first connection. Apply saves the settings and reconnects. Everything else (window frame, split positions, column widths and sort order, last selection) is saved automatically. Repository data is never cached; the server is the only source of truth.
 
 ### Troubleshooting
 
-**"Can't reach panjas.com".** The window shows ssh's own message. Run `ssh git@panjas.com protocol` in Terminal. If that asks for a password, a passphrase or a host-key confirmation, fix it there (`ssh-add --apple-use-keychain <key>` for the passphrase), then click Retry.
+**"Can't reach <host>".** The window shows ssh's own message. Run `ssh git@<host> protocol` in Terminal. If that asks for a password, a passphrase or a host-key confirmation, fix it there (`ssh-add --apple-use-keychain <key>` for the passphrase), then click Retry.
 
 **"The server scripts speak protocol n".** The server and the app disagree on the protocol version. Every action is disabled until they match. Update whichever side is older.
 
@@ -125,7 +125,7 @@ GitShellClient         one async method per server command, no state            
 GitShellCommand  ·  RecordParser  ·  SSHTransport                                │ (no AppKit)
 validates args      TSV to models     runs /usr/bin/ssh, 4 at once, timeouts     ┘
    │
-/usr/bin/ssh git@panjas.com <command> [args]
+/usr/bin/ssh git@<host> <command> [args]
 ```
 
 Each layer uses only the one below it. View controllers call the store and render its state. The store is the only caller of the client, and `ProcessSSHTransport` is the only code that starts a process.
@@ -181,7 +181,7 @@ The server scripts aren't covered by this test suite. Test changes to them again
 
 ## Status
 
-Version 0.2.1. The spec has four milestones:
+Version 0.2.2. The spec has four milestones:
 
 - **M1, GitShellKit.** Done. All tests pass, and the client reads the real server.
 - **M2, read-only app.** Done. Checked against the real server with read-only commands: list, refs, history, mirror status.
